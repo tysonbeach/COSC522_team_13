@@ -81,9 +81,10 @@ or estimates for all road crashes.
 - Report holdout fatal prevalence as the no-skill AP reference. Different raw AP
   values can reflect different prevalence. Full/restricted score differences do not
   isolate a causal motorcycle effect.
-- Generate comparable final results on the agreed machine in the `cosc522` conda
-  environment. Do not mix teammate-machine outputs into the final comparison;
-  library/platform differences can change fitted trees. Record environment versions.
+- Results may be generated on different team machines and environments. Preserve
+  the shared cohort, split, CV, preprocessing, and model-selection protocol, and
+  record environment versions. Library/platform differences can change fitted models;
+  a single machine or conda environment is not required for the final comparison.
 
 ## Outputs and validation
 

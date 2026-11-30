@@ -3,7 +3,7 @@
 > **Team project log**, tracked in the repo so everyone can read it: where the project stands, how to run it, what was decided and why.
 > Keep it current: update **Current step** and add a dated **Log** entry at the end of each work session.
 
-**Last updated:** 2026-11-23
+**Last updated:** 2026-11-30
 
 **Development conventions:** see [AGENTS.md](AGENTS.md) for repository structure, modeling protocol, validation, and team handoffs.
 
@@ -11,7 +11,7 @@
 
 ## Current step
 
-**Random forest and XGBoost are run and committed for all eight years and both populations. Next: calibration and SHAP on the best model (XGBoost).**
+**Presentation preparation using completed work. Calibration and SHAP completed and validated Nov 28: all eight years, both populations, all three blocks (48 runs per stage). Further analysis is deferred.**
 
 - RF/XGBoost (Nov 23, Iffat): `fars/random_forest.py`, `fars/xgboost_model.py`, the shared loop `fars/ensemble.py`, scripts `06_random_forest.py` and `07_xgboost.py`, and `run.py --models`. Same splits, CV folds, pipeline, tuning rule and metrics as the decision tree; each run first checks its split against the decision-tree manifest. See the Nov 23 RF/XGBoost log entry for the pilot checks and limitations.
 - All-year results (Nov 24, Iffat's Windows laptop, at Tyson's request) for both models and both populations. XGBoost is best, then random forest, then the tree, in every year, block and population. See **Nov 24 RF/XGBoost results** in the Log.
@@ -24,7 +24,7 @@ Decision-tree baseline (Nov 20):
 - Removed the `NUMOCCS` row-exclusion rule. Preserved speed exclusions: `VSPD_LIM` 0, 98, 99.
 - Verified saved outputs and cohort/split consistency for all 48 runs. See **Nov 20 rerun results** below.
 
-**Next:** calibration and SHAP on XGBoost (Tyson, Nov 24: these come before the transfer tests); then the temporal and spatial transfer tests.
+**Next:** prepare the presentation from the completed decision-tree, random-forest, XGBoost, calibration, SHAP, and full/restricted comparisons. Tyson confirmed Nov 29 that the group will present what is available because the remaining steps required communication that could not be completed. Defer the total person-count versus total vehicle-count analysis; describe it as future work, with no findings claimed. Temporal and spatial transfer tests were not performed. Carry the completed findings and these limitations into the final report.
 
 ---
 
@@ -138,10 +138,11 @@ User ran full and restricted on this machine; outputs reviewed Nov 20. Unweighte
 | Refactor scripts into `fars/` package + numbered scripts | Nov 18 | Done, verified identical (branch `refactor-scripts`, not committed) |
 | **Exclusions and variable drops; re-run baseline** | Week of Nov 9 | **Done Nov 20; results reviewed** |
 | Random forest (benchmark) and XGBoost (primary) | Weeks of Nov 16–23 | **Done Nov 24 (both models, both populations, all eight years)** |
-| Calibration and SHAP | Weeks of Nov 16–23 | Planned |
-| Transfer, time: train 2016–2020 → test 2021–2023 | Weeks of Nov 16–23 | Planned |
-| Transfer, space: train on one state group → test on a disjoint group | Weeks of Nov 16–23 | Planned |
-| Final presentation and report | Nov 23 – Dec 4 | Planned |
+| Calibration and SHAP | Weeks of Nov 16–23 | **Done Nov 28: all years, both populations, validated** |
+| Transfer, time: train 2016–2020 → test 2021–2023 | Weeks of Nov 16–23 | Replaced Nov 28 by count analysis (team approved) |
+| Transfer, space: train on one state group → test on a disjoint group | Weeks of Nov 16–23 | Replaced Nov 28 by count analysis (team approved) |
+| Total person count versus total vehicle count | Future work | Deferred Nov 29; definitions and analysis design remain unresolved |
+| Final presentation and report | Nov 23 – Dec 4 | Current priority: present completed work; further analysis deferred Nov 29 |
 
 **Committed for the final report (from the proposal):** confusion matrix, macro-F1, calibration, SHAP on the best model, and both the full and restricted populations.
 
@@ -152,7 +153,7 @@ User ran full and restricted on this machine; outputs reviewed Nov 20. Unweighte
 - **Decision tree replaced logistic regression** as the baseline. It is readable, finds interactions on its own, and shows which variables to drop.
 - **Three blocks, not two.** How the crash happened is neither fixed before it nor a consequence of it.
 - **No `class_weight`.** The data is about 40% fatal. Class weighting only traded recall against precision and made the grid search flip.
-- **All results are run on this machine** (`cosc522` conda env). Deep trees and CV folds differ slightly across machines (the teammate is on Windows), so results from other machines can't be mixed in.
+- **No single-machine requirement** (Tyson, Nov 25). Results from team machines and environments may be compared under the shared cohort, split, CV, preprocessing, and model-selection protocol. Record environment versions and acknowledge platform sensitivity; Iffat's Windows results are eligible for the comparison.
 - **Code harmonization (`RECODES` in `fars/recodes.py`, toggled by `APPLY_RECODES` in `fars/preprocess.py`):** 2016 restraint/airbag N/A codes → 2017+ codes; 2016–18 helmet codes → "none used"; 2016–17 pickup → Light Pickup; rollover subtypes → a single rollover code; 2022 rollover N/A → no rollover; 2022 damage "extent unknown" → not reported; driver drinking rebuilt from `DR_DRINK` for 2021+. **Judgment calls:** `VTRAFWAY` 7→9 and `REST_USE` 6→97. Every rule is logged in a per-year audit file. The table is in `fars/recodes.py`.
 - **Known reporting shift:** unknown or not-reported `VTRAFCON` goes from 3.0% (2016–20) to 16.6% (2021–23). This matters for the temporal transfer test.
 - **`notebooks/decision_tree_v2.ipynb`:** code cells 1–11 (through `base_df`) are Tyson's and stay untouched. The classmate's code starts at code cell 12.
@@ -249,7 +250,7 @@ You can run every script from any directory, because paths are anchored to `proj
 - `full` runs every year, 2016–2023.
 - Individual years go separated by spaces, e.g. `2016 2019 2023`.
 
-Ranges like `2016-2023`, mixing `full` with years, and running with no year are all rejected with a clear message. Note that `full` here means all years; the study population is chosen separately with `--population`. Run everything that gets reported on **this machine** (see decisions).
+Ranges like `2016-2023`, mixing `full` with years, and running with no year are all rejected with a clear message. Note that `full` here means all years; the study population is chosen separately with `--population`. Reported runs may come from different team machines; record environment versions and follow the shared modeling protocol (see decisions).
 
 ```bash
 conda activate cosc522          # system python3 has no pandas/pyarrow
@@ -319,13 +320,46 @@ The other reviewed fields, including `VPICBODYCLASS`, `HELM_USE`, `HELM_MIS`, an
 - [x] Preserve existing speed exclusions for this test: `VSPD_LIM` 0, 98, 99. Code 0 is substantive, not 0 mph; revisiting its representation is deferred.
 - [x] Motorcycle exclusion: use `BODY_TYP` 80–89, including mopeds/scooters/autocycles; retain ATVs (90) and snowmobiles (91).
 - [x] Exclude crashes with only one modeled occupant after all earlier cohort filters, including motorcycle removal. Count across all vehicles, not all persons (pedestrians are outside the modeled cohort).
-- [ ] Who on the team owns transfer tests, calibration, and SHAP? (RF/XGBoost implementation: Iffat, Nov 23.)
+- [ ] Define the count-analysis fields and design: total persons versus vehicles recorded for the crash, distinguished from retained modeled occupants. Calibration/SHAP code: Moamen; full runs completed Nov 28 on Tyson's machine. RF/XGBoost implementation: Iffat.
 - [x] Preserve the current decision-tree grid for this rerun (Nov 20 decision).
-- [ ] Transfer by state: how should the state groups be chosen (random? region?) and how many?
+- [x] Temporal and spatial transfer tests replaced by total person-count versus total vehicle-count analysis with team approval (Tyson, Nov 28).
 
 ---
 
 ## Log
+
+### 2026-11-29 (presentation scope)
+- Tyson directed that the group present the work completed so far. The remaining analysis required additional group communication that could not be completed; total person-count versus total vehicle-count analysis is deferred to future work. Temporal and spatial transfer tests also remain unperformed.
+- Presentation scope: completed decision-tree/RF/XGBoost comparisons, both populations, three nested blocks, calibration, SHAP, and the existing feature-ranking comparison. Preserve the fatal-crash population limitation, prevalence context for AP, and the distinction between association and causation. Do not imply that deferred analyses were completed.
+- Documentation only: updated Current step and Plan / status while preserving existing working-tree edits. Reviewed the log and Git status; no new model/output validation was performed and no results were regenerated. Existing outputs remain under `project/processed/results/` and `project/processed/reports/`.
+- Next: assemble the presentation narrative and figures from completed results, then incorporate them into the final report with explicit limitations and future work.
+
+### 2026-11-28 (final analysis direction)
+- Tyson confirmed team permission to replace both temporal and spatial transfer tests with analysis of total person count versus total vehicle count. This changes the final analysis plan; it does not authorize a specific change to cohort rules, labels, feature blocks, or model selection.
+- Next: verify the crash-level count definitions and year coverage against the local dictionary and source data, then specify the comparison. A proposed question is whether the person-count association with occupant fatality persists within vehicle-count strata, reported separately for full and restricted populations. Distinguish original crash counts from occupants remaining after cohort filtering, and report denominators and the fatal-crash selection limitation.
+- Updated Current step, plan/status, and open questions. Checked the existing handoff, count-feature configuration, and Git status. Only PROJECT_LOG.md changed in this update; existing working changes preserved. No analysis or model results regenerated, no commits or pushes. Count definitions and analysis design remain pending.
+
+### 2026-11-28 (feature ranking comparison)
+- Compared all 2016–2023 decision-tree impurity importances, XGBoost gain importances, and XGBoost SHAP field contributions for both populations and all three blocks. Summed encoded tree/gain importances by original field before ranking; ranked SHAP by mean absolute summed field contribution. Scores have different meanings and are not comparable across methods.
+- Saved complete rankings to `project/processed/reports/feature_comparison/feature_rankings_2016_2023.csv`; displayed the top three per year/block/population. No models or existing results regenerated. Current step remains transfer tests.
+
+### 2026-11-28 (full calibration and SHAP run completed)
+- At Tyson's request, brought the reviewed stages 8-9 code from `origin/memara51/calibration-shap` into `codex/calibration-shap-full-run`; preserved existing AGENTS.md and project-log edits. No commits or pushes. The run branch starts at Iffat's RF/XGBoost results commit and includes the posthoc code as working changes.
+- All 16 local population/year datasets exist. Environment: Python 3.12.14, pandas 3.0.5, NumPy 2.5.3, scikit-learn 1.9.1, matplotlib 3.11.1, XGBoost 3.4.1. Kept seed 522, N_JOBS=2, saved tuning settings and study protocol unchanged.
+- Ran 2016 restricted first for both stages. Validated six stage/block output sets: cohort exclusions and feature membership; exact decision-tree/XGBoost manifest equality and crash-separated holdout/CV; finite holdout metrics and confusion totals; reconstructed macro-F1; calibration method selection from CV; SHAP field membership and share totals; required tables and figures; identical refit checks between stages. SHAP's run-time additivity assertions passed. Maximum pilot absolute AP difference from saved XGBoost was 0.002270.
+- Completed all 48 population/year/block runs per stage (96 output sets total). Output roots: `project/processed/results/xgboost_calibration/{full,restricted}/` and `project/processed/results/xgboost_shap/{full,restricted}/`. Terminal logs: `/tmp/cosc522-calibration-all.log`, `/tmp/cosc522-shap-all.log`; pilot logs have `restricted-2016` in their names.
+- Commands: `conda run --no-capture-output -n cosc522 python project/scripts/08_calibration.py full --population restricted` and the same with `--population full`; repeat with `09_shap.py`. For this run, 2016 restricted was completed separately and the remaining restricted years were passed explicitly. Stages consume existing datasets; preprocessing and the original tree/RF/XGBoost results are not regenerated.
+- Final validation passed for all 96 output sets and both populations' across-year tables: cohort audit reconciliation and restrictions, 25/38/44 features, matching identity/label/holdout manifests, holdout/CV crash separation, finite metrics, confusion totals and macro-F1, training-CV calibration selections, SHAP fields/shares, required tables/figures, consistent calibration/SHAP refits, eight-year coverage and recomputed aggregate means. All 48 SHAP additivity checks passed (maximum error 1.91e-5 log-odds). Machine-readable record: `project/processed/reports/posthoc_validation/validation_2026-11-28.json`. Validation terminal log: `/tmp/cosc522-validation-all.log`.
+- Calibration selections, by training CV Brier under the existing tolerance: restricted uncalibrated 23/24, sigmoid 1/24, isotonic 0/24; full uncalibrated 18/24, sigmoid 5/24, isotonic 1/24. These selections were not based on holdout performance. Most models needed no calibration adjustment under this rule.
+- SHAP, fields ranked by eight-year mean absolute field contribution: restricted A REST_USE/AGE/BODY_TYP, AB REST_USE/AGE/BODY_TYP (PERMVIT close behind), ABC AGE/EXTRICAT/REST_USE; full A REST_USE/BODY_TYP/AGE, AB REST_USE/PERMVIT/HARM_EV, ABC PERMVIT/REST_USE/EJECTION. Tables explain all holdout occupants; scatter figures use the existing fixed sample cap. SHAP explains the uncalibrated refits on the log-odds scale, not causal effects or the subsequent calibration maps.
+- Refit limitations: mean absolute holdout AP difference from saved XGBoost 0.000716, maximum 0.002297 across 48 refits; calibration and SHAP refit checks agree exactly on this machine. Original models/results were not overwritten or retuned. Differences are recorded, not asserted to be statistical equivalence. Calibration emitted joblib worker-restart warnings but completed both commands with exit code 0; no missing outputs or validation failures. Initial font-cache warnings were resolved for the remaining runs by using writable `/tmp` cache paths.
+- Added the seven reviewed posthoc code/entry-point files or updates and generated results; PROJECT_LOG.md updated while preserving earlier edits; AGENTS.md untouched by this run. No commits or pushes. Next: review all-year summaries for the report and implement the temporal/spatial transfer tests under agreed protocols.
+
+### 2026-11-25 (results review and machine policy)
+- Tyson clarified that there is no one-machine protocol. Updated AGENTS.md and the active decisions/run guidance here; earlier dated machine requirements are superseded historical instructions. No model rerun is required solely because results came from different machines.
+- Reviewed saved results on Iffat's branch: XGBoost > random forest > decision tree for AP, ROC-AUC, and macro-F1 in all 48 population/year/block comparisons. Checked 96 ensemble output sets, exact equality of 32 ensemble split manifests with the decision-tree manifests, crash separation, finite metrics, holdout counts, macro-F1 reconstruction, and saved best CV AP against grid maxima; all passed. These checks do not independently reproduce model fitting or historical CV assignments.
+- Outputs reviewed: project/processed/results/{decision_tree,random_forest,xgboost}/{full,restricted}/<YEAR>/<BLOCK>/. No results regenerated. Current step remains calibration and SHAP, followed by transfer tests.
+- Interpretation correction: full-population XGBoost Block AB fatal recall averages 0.753 (about one-quarter missed); restricted Block AB recall is 0.591 (about 41% missed), and restricted Block ABC recall is 0.677 (about one-third missed). Keep populations consistent when comparing blocks. Next: calibration and SHAP under the existing training/holdout protocol.
 
 ### 2026-11-24 (RF/XGBoost results, Iffat)
 - Ran all eight years of `07_xgboost.py` and `06_random_forest.py` for both populations on Iffat's Windows laptop (Python 3.12, scikit-learn 1.9.1, xgboost 3.4.1, conda env `fars`), as agreed with Tyson. The decision-tree results remain those from the Nov 20 run on Tyson's machine. Before modeling, the rebuilt datasets reproduced the committed load summary, population audits and feature metadata for every year and both populations (no tracked dataset file changed), and every RF/XGBoost run confirmed its split against the committed decision-tree manifest.
@@ -399,3 +433,8 @@ The other reviewed fields, including `VPICBODYCLASS`, `HELM_USE`, `HELM_MIS`, an
 
 ### 2026-09-15 to 09-20
 - Proposal, presentation, and write-up done. Repo structure set up.
+
+### 2026-11-30 (publication handoff)
+- Tyson requested committing and pushing the completed calibration/SHAP branch and merging it into main. Included the pending implementation, all-year results and figures, comparison tables, validation report, machine-policy documentation, and presentation instructions PDF.
+- Checks observed: Python syntax parsing passed for the calibration/SHAP modules and entry points plus run.py; Git whitespace check passed with CRLF support; the saved Nov 28 validation report records passed status for all 96 calibration/SHAP stage-block sets. No models or results regenerated today. Remote main had no divergent commits before publication.
+- Outputs remain under project/processed/results/{xgboost_calibration,xgboost_shap}/ and project/processed/reports/{final_summary,feature_comparison,posthoc_validation}/. Next: complete the requested push and PR merge, then prepare the presentation; transfer tests and count analysis remain deferred.

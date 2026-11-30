@@ -1,0 +1,9 @@
+{
+  "selected_method": "uncalibrated",
+  "rule": "lowest mean CV Brier; more complex method must win by > 0.0001",
+  "cv_brier": {
+    "uncalibrated": 0.1139689771979205,
+    "sigmoid": 0.11403192763811827,
+    "isotonic": 0.11401530328568595
+  }
+}

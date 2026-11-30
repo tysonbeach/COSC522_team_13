@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-28",
+  "status": "passed",
+  "stage_block_sets": 96,
+  "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "populations": [
+    "restricted",
+    "full"
+  ],
+  "max_shap_additivity_error": 1.91e-05,
+  "max_absolute_refit_ap_difference": 0.0022968009706677,
+  "mean_absolute_refit_ap_difference": 0.0007155190001037165,
+  "calibration_selections": {
+    "restricted": {
+      "uncalibrated": 23,
+      "sigmoid": 1
+    },
+    "full": {
+      "uncalibrated": 18,
+      "sigmoid": 5,
+      "isotonic": 1
+    }
+  },
+  "checks": [
+    "cohort audits and exclusions",
+    "feature membership",
+    "identity/label/holdout manifest equality",
+    "holdout and CV crash separation",
+    "finite calibration and shared metrics",
+    "confusion counts and macro-F1",
+    "training CV method selection",
+    "SHAP field membership and shares",
+    "matching calibration/SHAP refits",
+    "required tables and figures",
+    "all-year coverage and aggregate means",
+    "48 SHAP additivity checks"
+  ]
+}
