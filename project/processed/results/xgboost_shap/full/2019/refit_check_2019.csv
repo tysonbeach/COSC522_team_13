@@ -1,0 +1,4 @@
+block,params,saved_roc_auc,refit_roc_auc,saved_ap,refit_ap,ap_difference,same_confusion_counts,reproduced
+A_precrash,"{""model__colsample_bytree"": 0.8, ""model__learning_rate"": 0.05, ""model__max_depth"": 6, ""model__n_estimators"": 500, ""model__subsample"": 0.8}",0.8479502871840348,0.8476949929180057,0.7936783302445256,0.7934003729043346,-0.00027795734019098184,False,False
+AB_crash,"{""model__colsample_bytree"": 0.8, ""model__learning_rate"": 0.05, ""model__max_depth"": 6, ""model__n_estimators"": 500, ""model__subsample"": 0.8}",0.915329109882268,0.91522354623904,0.8890253531339378,0.8891778409102671,0.00015248777632925758,False,False
+ABC_post,"{""model__colsample_bytree"": 0.8, ""model__learning_rate"": 0.05, ""model__max_depth"": 6, ""model__n_estimators"": 500, ""model__subsample"": 0.8}",0.937729661928136,0.9376020731468839,0.9137490193472744,0.9136487529884619,-0.00010026635881243973,False,False
